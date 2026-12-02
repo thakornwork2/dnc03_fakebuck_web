@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -46,6 +47,10 @@ export function RegisterForm() {
       try {
         result = await registerAction(values);
       } catch (error) {
+        // On success the action calls redirect(), which reaches the client as
+        // a rejected promise. Let Next handle it (navigate) instead of
+        // treating it as a failure.
+        unstable_rethrow(error);
         // The Next server could not run the action: it is down or
         // unreachable, or the action threw an unexpected error.
         console.error("register: server action failed", error);
@@ -53,8 +58,9 @@ export function RegisterForm() {
         return;
       }
 
-      if (!result.ok) setFormError(result.formError);
-      // TODO: show fieldErrors and handle success.
+      // Only failures come back here; on success the action redirects to /login.
+      setFormError(result.formError);
+      // TODO: show fieldErrors.
       console.log("register", result);
     });
   }

@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ApiError, ClientErrorCode } from "@/lib/api";
 import { registerUser } from "../api/auth.api";
@@ -10,15 +11,14 @@ import {
 
 type RegisterField = keyof RegisterFormValues;
 
-export type RegisterActionResult =
-  | { ok: true }
-  | {
-      ok: false;
-      /** Messages to show under each field. */
-      fieldErrors: Partial<Record<RegisterField, string>>;
-      /** Message for the whole form (not tied to one field). */
-      formError?: string;
-    };
+/** Returned only on failure. On success the action redirects to /login. */
+export type RegisterActionResult = {
+  ok: false;
+  /** Messages to show under each field. */
+  fieldErrors: Partial<Record<RegisterField, string>>;
+  /** Message for the whole form (not tied to one field). */
+  formError?: string;
+};
 
 const FIELDS: readonly RegisterField[] = ["displayName", "email", "password"];
 
@@ -33,7 +33,7 @@ const isRegisterField = (field: string): field is RegisterField =>
   (FIELDS as readonly string[]).includes(field);
 
 /**
- * Registers a user through the API (BFF).
+ * Registers a user through the API (BFF), then redirects to /login.
  *
  * Server Actions can be called with a direct POST, so the input is
  * validated again here instead of trusting the form.
@@ -59,11 +59,13 @@ export async function registerAction(
 
   try {
     await registerUser(parsed.data);
-    return { ok: true };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     return toFailure(error);
   }
+
+  // redirect() works by throwing, so it must stay outside the try block.
+  redirect("/login");
 }
 
 function toFailure(error: ApiError): RegisterActionResult {
