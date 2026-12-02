@@ -1,6 +1,13 @@
-export function Logo() {
+import { cn } from "@/lib/utils";
+
+export function Logo({ className }: { className?: string }) {
   return (
-    <span className="text-5xl font-bold tracking-tight text-primary select-none">
+    <span
+      className={cn(
+        "text-5xl font-bold tracking-tight text-primary select-none",
+        className,
+      )}
+    >
       fookbace
     </span>
   );
