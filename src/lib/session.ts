@@ -25,3 +25,12 @@ export async function setAccessToken(token: string, expiresIn: number) {
     maxAge: expiresIn,
   });
 }
+
+/**
+ * Removes the access token cookie (sign out on this browser).
+ * Only works in a Server Action or Route Handler.
+ */
+export async function clearAccessToken() {
+  const cookieStore = await cookies();
+  cookieStore.delete(ACCESS_TOKEN_COOKIE);
+}

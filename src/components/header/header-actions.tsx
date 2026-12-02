@@ -1,12 +1,12 @@
-import { Bell, Grip, MessageCircle, UserRound } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Bell, Grip, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AccountMenu } from "./account-menu";
 
 const ICON_BUTTON_CLASS =
   "size-10 rounded-full [&_svg:not([class*='size-'])]:size-5";
 
-/** Round buttons on the right of the header. Not wired up yet. */
+/** Round buttons on the right of the header. Only the account menu works so far. */
 export function HeaderActions() {
   return (
     <div className="flex items-center justify-end gap-2">
@@ -36,19 +36,7 @@ export function HeaderActions() {
         <Bell />
       </Button>
 
-      {/* Will open the account menu (logout) in the next step. */}
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="บัญชีของคุณ"
-        className="size-10 rounded-full p-0"
-      >
-        <Avatar className="size-10">
-          <AvatarFallback>
-            <UserRound />
-          </AvatarFallback>
-        </Avatar>
-      </Button>
+      <AccountMenu />
     </div>
   );
 }
