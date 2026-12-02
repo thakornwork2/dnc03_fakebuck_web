@@ -2,11 +2,11 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { HeaderActions } from "./header-actions";
 import { HeaderNav } from "./header-nav";
-import { HeaderSearch } from "./header-search";
 
 /**
- * Top bar of the signed-in pages, laid out like Facebook's: logo and search
- * on the left, main navigation in the middle, account actions on the right.
+ * Top bar of the signed-in pages, laid out like Facebook's: logo on the
+ * left, main navigation in the middle, account menu on the right. Only
+ * items whose pages exist are shown.
  */
 export function Header() {
   return (
@@ -17,7 +17,6 @@ export function Header() {
         <Link href="/" aria-label="หน้าหลัก" className="shrink-0">
           <Logo className="text-2xl sm:text-3xl" />
         </Link>
-        <HeaderSearch />
       </div>
 
       <HeaderNav />

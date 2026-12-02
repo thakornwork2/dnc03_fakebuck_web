@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Gamepad2,
-  House,
-  type LucideIcon,
-  Store,
-  TvMinimalPlay,
-  Users,
-} from "lucide-react";
+import { House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -18,13 +11,9 @@ interface NavItem {
   icon: LucideIcon;
 }
 
-// Only "/" exists so far; the other pages are placeholders for later.
+// Add an item here once its page exists.
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "หน้าหลัก", icon: House },
-  { href: "/watch", label: "วิดีโอ", icon: TvMinimalPlay },
-  { href: "/marketplace", label: "Marketplace", icon: Store },
-  { href: "/groups", label: "กลุ่ม", icon: Users },
-  { href: "/gaming", label: "เกม", icon: Gamepad2 },
 ];
 
 /** Main navigation in the middle of the header. Hidden on small screens. */
