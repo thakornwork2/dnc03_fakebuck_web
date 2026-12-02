@@ -6,10 +6,13 @@ import { z } from "zod";
  */
 export const registerSchema = z.object({
   // Optional: an empty field is sent as undefined, which the API accepts.
+  // .optional() lets the server action re-parse the form's output, where an
+  // empty name is already undefined.
   displayName: z
     .string()
     .trim()
     .max(100, { error: "ชื่อที่แสดงต้องไม่เกิน 100 ตัวอักษร" })
+    .optional()
     .transform((value) => (value === "" ? undefined : value)),
 
   email: z
