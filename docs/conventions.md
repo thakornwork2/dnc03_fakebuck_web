@@ -35,6 +35,8 @@ src/
   lib/
     api.ts                    # axios client + ApiError (server เท่านั้น)
     session.ts                # cookie access_token (server เท่านั้น)
+    session-cookie.ts         # ชื่อ cookie (ใช้ได้ทั้ง session.ts และ proxy.ts)
+  proxy.ts                    # ป้องกันหน้า (เช็กว่ามี cookie)
     utils.ts                  # cn()
 ```
 
@@ -159,6 +161,7 @@ function onSubmit(values: Input) {
 
 - เก็บ access token ใน cookie `access_token` แบบ `httpOnly` ตั้งด้วย `setAccessToken()` ใน `lib/session.ts` เรียกได้เฉพาะใน Server Action หรือ Route Handler
 - ห้ามส่ง token ไปให้ client component หรือเก็บใน localStorage
+- `src/proxy.ts` ป้องกันทุกหน้า ยกเว้น `AUTH_ROUTES` (`/login`, `/register`) หน้าใหม่ที่คนยังไม่ login ต้องเข้าได้ ให้เพิ่มใน `AUTH_ROUTES` (หรือแยกเป็นรายการหน้าสาธารณะ) Proxy เป็นแค่ด่านแรก Server Action ต้องไม่พึ่ง Proxy
 - รายละเอียดและการตัดสินใจเรื่อง auth อยู่ใน [`auth.md`](auth.md)
 
 ## Schemas

@@ -40,6 +40,8 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 | `src/features/auth/actions/login.action.ts` | ตรวจ input, เรียก API, ตั้ง cookie, redirect |
 | `src/features/auth/api/auth.api.ts` | `loginUser()` → `POST /auth/login` |
 | `src/lib/session.ts` | `setAccessToken()` ตั้ง cookie `access_token`, `clearAccessToken()` ลบ cookie |
+| `src/lib/session-cookie.ts` | ชื่อ cookie `ACCESS_TOKEN_COOKIE` แยกออกมาเพื่อให้ `proxy.ts` import ได้ |
+| `src/proxy.ts` | ป้องกันหน้า: ไม่มี cookie → `/login`, มี cookie แต่เข้า `/login` `/register` → `/` |
 | `src/features/auth/actions/logout.action.ts` | ลบ cookie แล้ว redirect ไป `/login` |
 | `src/components/header/account-menu.tsx` | dropdown ที่รูปโปรไฟล์ใน header แบบเมนูบัญชีของ Facebook |
 
@@ -75,7 +77,8 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 |---|---|---|
 | ⚠️ | **เก็บ access token ใน httpOnly cookie ที่ Next ตั้งเอง** (ไม่เก็บใน localStorage และไม่ให้เบราว์เซอร์เห็น token) | ให้ API ตั้ง cookie เอง (เป็น open decision ใน `api/docs/api/auth-login.md`) หรือใช้ library เช่น Auth.js |
 | ⚠️ | **ใช้ `unstable_rethrow` ใน `catch` ของฟอร์ม** เพราะเมื่อ action เรียก `redirect()` Next จะ reject promise ฝั่ง client ด้วย redirect error ถ้าไม่ rethrow ฟอร์มจะจับไว้แล้วตั้ง Alert "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" (หน้าเปลี่ยนแล้ว แต่ Alert ค้างในหน้าเดิมที่ Next ซ่อนไว้) ใช้กับ **register-form ด้วย** ซึ่งมี bug นี้อยู่ก่อนแล้ว | ให้ action คืน `{ ok: true }` แล้วใช้ `router.push()` ฝั่ง client แทน `redirect()` (ไม่ต้องใช้ API ที่ขึ้นต้นด้วย `unstable_`) |
-| ⚠️ | **ยังไม่มีการป้องกันหน้า** หน้า `/` เปิดได้แม้ยังไม่ login และหน้า `/login` `/register` เปิดได้แม้ login แล้ว | เพิ่ม Proxy (เดิมคือ middleware) หรือเช็ก cookie ใน layout |
+| ⚠️ | **ป้องกันหน้าด้วย Proxy แบบ optimistic** เช็กแค่ว่ามี cookie `access_token` ไม่ได้ตรวจลายเซ็น (web ไม่มี `JWT_SECRET`) cookie ปลอมผ่าน Proxy ได้แต่เรียก API ไม่ได้ เพราะ `AuthGuard` ตรวจจริง ทุกหน้ายกเว้น `/login` `/register` ต้อง login | เช็กใน layout ด้วย `cookies()` (ต้องใช้ `<Suspense>` เพราะเปิด `cacheComponents`) |
+| | Proxy redirect เฉพาะ `GET`/`HEAD` ไม่ redirect POST เพราะ Server Action เป็น POST ไปที่ route ของหน้านั้น action และ API ต้องเช็ก user เอง | |
 | ⚠️ | **ไม่มี refresh token** cookie หมดอายุใน 1 ชั่วโมง แล้วต้อง login ใหม่ | refresh token ฝั่ง API |
 | ⚠️ | **logout ลบแค่ cookie** token เดิมยังใช้กับ API ได้จนหมดอายุ (สูงสุด 1 ชั่วโมง) | เก็บรายการ token ที่ถูกยกเลิกไว้ฝั่ง API หรือใช้ access token อายุสั้น + refresh token |
 | | เมนูบัญชียังไม่แสดงชื่อผู้ใช้ (ขึ้น "โปรไฟล์ของคุณ" และไอคอนแทนรูป) เพราะ web ยังไม่ได้เรียก `GET /auth/me` และเมนูอื่นนอกจาก "ออกจากระบบ" ยังกดแล้วไม่ทำอะไร | |
@@ -88,7 +91,7 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 
 ## ยังไม่ได้ทำ
 
-- ป้องกันหน้าที่ต้อง login และพาคนที่ login แล้วออกจาก `/login` `/register`
+- จัดการ token ที่ใช้ไม่ได้แล้ว (API ตอบ 401 เช่น user ถูกลบ) ให้ลบ cookie แล้วไป `/login` ตอนนี้ Proxy ยังปล่อยผ่านเพราะ cookie ยังอยู่
 - แสดงชื่อและรูปผู้ใช้ในเมนูบัญชี (เรียก `GET /auth/me`)
 - หน้า home ยังเป็นแค่ "HomePage" ไม่ได้แสดงว่าใคร login อยู่
 - register-form ยังไม่แสดง `fieldErrors` เช่น "อีเมลนี้ถูกใช้แล้ว"
