@@ -34,6 +34,7 @@ src/
       schemas/<name>.schema.ts    # zod schema และ type ของมัน
   lib/
     api.ts                    # axios client + ApiError (server เท่านั้น)
+    session.ts                # cookie access_token (server เท่านั้น)
     utils.ts                  # cn()
 ```
 
@@ -61,7 +62,7 @@ src/
 ## โค้ดฝั่ง server และ client
 
 - component เป็น **Server Component เป็นค่าเริ่มต้น** ใส่ `"use client"` เฉพาะเมื่อต้องใช้ state, effect, event handler หรือ API ของเบราว์เซอร์ (เช่น `register-form.tsx`, `password-input.tsx`)
-- ไฟล์ที่ห้ามหลุดไปถึงเบราว์เซอร์ต้องขึ้นต้นด้วย `import "server-only"` (`lib/api.ts`, `features/*/api/*.api.ts`) ถ้า client component ไป import ไฟล์เหล่านี้ build จะ fail
+- ไฟล์ที่ห้ามหลุดไปถึงเบราว์เซอร์ต้องขึ้นต้นด้วย `import "server-only"` (`lib/api.ts`, `lib/session.ts`, `features/*/api/*.api.ts`) ถ้า client component ไป import ไฟล์เหล่านี้ build จะ fail
 - อ่าน env ด้วย `process.env` ตัวแปรที่ใช้เฉพาะ server ไม่ต้องมี prefix (`API_URL`) ใช้ `NEXT_PUBLIC_` เฉพาะค่าที่เปิดให้เบราว์เซอร์เห็นได้
 - ไฟล์ env: `.env.local` (git ignore) และ `.env.example` (commit ไว้ และต้องอัปเดตให้ตรงกัน)
 
@@ -98,13 +99,16 @@ src/
 - กรณีผิดพลาดที่คาดไว้ **ให้คืนผลลัพธ์ ไม่ throw**:
 
   ```ts
-  type RegisterActionResult =
-    | { ok: true }
-    | { ok: false; fieldErrors: Partial<Record<Field, string>>; formError?: string };
+  type RegisterActionResult = {
+    ok: false;
+    fieldErrors: Partial<Record<Field, string>>;
+    formError?: string;
+  };
   ```
 
   - `fieldErrors`: ข้อความใต้ช่องกรอก เช่น `EMAIL_ALREADY_EXISTS` → ช่องอีเมลขึ้น "อีเมลนี้ถูกใช้แล้ว"
   - `formError`: ข้อความของทั้งฟอร์ม เช่น เชื่อมต่อ API ไม่ได้
+- กรณีสำเร็จให้ `redirect()` จาก action เช่น สมัครเสร็จแล้วไป `/login` และต้องเรียก `redirect()` **นอก** `try` เพราะ `redirect()` ทำงานด้วยการ throw
 - จับเฉพาะ `ApiError` error อื่นให้ throw ต่อ
 - ข้อความที่แสดงผู้ใช้เป็นภาษาไทย error ที่ไม่คาดคิดให้ `console.error` ไว้ฝั่ง server และห้ามส่งข้อความดิบจาก API ไปให้ผู้ใช้
 
@@ -131,25 +135,37 @@ function onSubmit(values: Input) {
     try {
       result = await someAction(values);
     } catch (error) {
+      // สำเร็จแล้ว action จะ redirect() ซึ่งมาถึง client เป็น error ต้องปล่อยให้ Next จัดการ
+      unstable_rethrow(error);
       // Next server ล่ม หรือเกิด error ที่ไม่คาดคิด
       console.error(error);
       setFormError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
       return;
     }
-    if (!result.ok) setFormError(result.formError);
+    // ถึงตรงนี้แปลว่าล้มเหลว ถ้าสำเร็จ action จะ redirect ไปแล้ว
+    setFormError(result.formError);
   });
 }
 ```
 
+- **ต้องเรียก `unstable_rethrow(error)` (จาก `next/navigation`) เป็นบรรทัดแรกใน `catch`** ถ้าไม่เรียก ฟอร์มจะจับ redirect ไว้แล้วแสดง Alert ผิดๆ
+- **Field errors จาก action:** วนลูป `result.fieldErrors` แล้ว `form.setError(field, { message })`
 - **Loading state:** ใช้ `isPending` จาก `useTransition` ไม่ใช้ `formState.isSubmitting`
   - ครอบช่องกรอกด้วย `<fieldset disabled={isPending}>` เพื่อล็อกไว้ระหว่างส่ง
   - ปุ่ม submit ใส่ `disabled={isPending}` และแสดง `<Spinner data-icon="inline-start" />` พร้อมข้อความ "กำลัง…"
 - **Error ของฟอร์ม:** แสดง `formError` ด้วย `<Alert variant="destructive">` มีไอคอน `AlertTitle` และ `AlertDescription` วางไว้เหนือปุ่ม submit
 
+## Session
+
+- เก็บ access token ใน cookie `access_token` แบบ `httpOnly` ตั้งด้วย `setAccessToken()` ใน `lib/session.ts` เรียกได้เฉพาะใน Server Action หรือ Route Handler
+- ห้ามส่ง token ไปให้ client component หรือเก็บใน localStorage
+- รายละเอียดและการตัดสินใจเรื่อง auth อยู่ใน [`auth.md`](auth.md)
+
 ## Schemas
 
 - หนึ่งไฟล์ต่อหนึ่งฟอร์ม เก็บใน `features/<f>/schemas/`
 - **กฎต้องตรงกับ zod DTO ของ API** และเขียน path ของ DTO นั้นไว้ใน comment
+- ค่า output ของ schema ต้อง parse ซ้ำด้วย schema เดิมได้ เพราะ action ตรวจ input ซ้ำด้วยค่าที่ฟอร์มแปลงแล้ว เช่น ช่องที่แปลง `""` เป็น `undefined` ต้องมี `.optional()`
 - แปลงค่าแบบเดียวกับ API เช่น อีเมลใช้ `trim()` และ `toLowerCase()` ส่วนรหัสผ่านไม่ trim
 - ข้อความ error เป็นภาษาไทย ใช้รูปแบบ `{ error: "..." }` ของ zod 4
 - export type ทั้งสองแบบ:
