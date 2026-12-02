@@ -31,6 +31,7 @@ src/
       actions/<name>.action.ts    # Server Action ("use server")
       api/<feature>.api.ts        # หนึ่งฟังก์ชันต่อหนึ่ง endpoint (server เท่านั้น)
       components/<name>.tsx       # component ของ feature นี้
+      types.ts                    # type ของ feature (เมื่อไม่ได้มาจาก schema หรือ API)
       schemas/<name>.schema.ts    # zod schema และ type ของมัน
   lib/
     api.ts                    # axios client + ApiError (server เท่านั้น)
@@ -158,6 +159,8 @@ function onSubmit(values: Input) {
 - **Error ของฟอร์ม:** แสดง `formError` ด้วย `<Alert variant="destructive">` มีไอคอน `AlertTitle` และ `AlertDescription` วางไว้เหนือปุ่ม submit
 
 ## Session
+
+- ส่วนที่อ่าน cookie ตอน request (เช่น ดึง user ปัจจุบัน) **ต้องอยู่ใน `<Suspense>`** เพราะเปิด `cacheComponents` อยู่ ถ้าไม่ครอบ build จะ error และอย่า `await` ที่ระดับบนสุดของ layout
 
 - เก็บ access token ใน cookie `access_token` แบบ `httpOnly` ตั้งด้วย `setAccessToken()` ใน `lib/session.ts` เรียกได้เฉพาะใน Server Action หรือ Route Handler
 - ห้ามส่ง token ไปให้ client component หรือเก็บใน localStorage

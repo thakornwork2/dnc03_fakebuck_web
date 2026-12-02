@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut, type LucideIcon, UserRound } from "lucide-react";
+import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -10,6 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
@@ -25,6 +27,17 @@ function MenuIcon({ icon: Icon }: { icon: LucideIcon }) {
     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
       <Icon aria-hidden="true" />
     </span>
+  );
+}
+
+/** Placeholder avatar until the user's data is loaded from the API. */
+function UserAvatar({ className }: { className: string }) {
+  return (
+    <Avatar className={className}>
+      <AvatarFallback>
+        <UserRound />
+      </AvatarFallback>
+    </Avatar>
   );
 }
 
@@ -57,11 +70,7 @@ export function AccountMenu() {
           aria-label="บัญชีของคุณ"
           className="size-10 rounded-full p-0"
         >
-          <Avatar className="size-10">
-            <AvatarFallback>
-              <UserRound />
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar className="size-10" />
         </Button>
       </DropdownMenuTrigger>
 
@@ -70,6 +79,26 @@ export function AccountMenu() {
         sideOffset={8}
         className="w-[360px] max-w-[calc(100vw-2rem)] rounded-xl p-2 shadow-lg"
       >
+        {/* Profile card at the top, as on Facebook. Shows the user's name
+            once the menu is connected to GET /auth/me. */}
+        <div className="mb-2 rounded-lg p-1 shadow-[0_2px_12px_rgb(0_0_0/0.12)]">
+          <DropdownMenuItem asChild className={ITEM_CLASS}>
+            <Link href="/profile">
+              <UserAvatar className="size-9" />
+              <span className="min-w-0 truncate text-[17px] font-semibold">
+                โปรไฟล์ของคุณ
+              </span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator className="mx-2" />
+          <DropdownMenuItem
+            asChild
+            className="justify-center rounded-lg p-2 font-semibold text-primary focus:text-primary"
+          >
+            <Link href="/profile">ดูโปรไฟล์ทั้งหมด</Link>
+          </DropdownMenuItem>
+        </div>
+
         {/* Only items that work; more come with their pages. */}
         <DropdownMenuGroup>
           <DropdownMenuItem

@@ -43,7 +43,7 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 | `src/lib/session-cookie.ts` | ชื่อ cookie `ACCESS_TOKEN_COOKIE` แยกออกมาเพื่อให้ `proxy.ts` import ได้ |
 | `src/proxy.ts` | ป้องกันหน้า: ไม่มี cookie → `/login`, มี cookie แต่เข้า `/login` `/register` → `/` |
 | `src/features/auth/actions/logout.action.ts` | ลบ cookie แล้ว redirect ไป `/login` |
-| `src/components/header/account-menu.tsx` | dropdown ที่รูปโปรไฟล์ใน header แบบเมนูบัญชีของ Facebook |
+| `src/components/header/account-menu.tsx` | dropdown ที่รูปโปรไฟล์ใน header ตอนนี้มีแค่ "ออกจากระบบ" |
 
 ### ข้อความ error ของ login
 
@@ -81,7 +81,7 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 | | Proxy redirect เฉพาะ `GET`/`HEAD` ไม่ redirect POST เพราะ Server Action เป็น POST ไปที่ route ของหน้านั้น action และ API ต้องเช็ก user เอง | |
 | ⚠️ | **ไม่มี refresh token** cookie หมดอายุใน 1 ชั่วโมง แล้วต้อง login ใหม่ | refresh token ฝั่ง API |
 | ⚠️ | **logout ลบแค่ cookie** token เดิมยังใช้กับ API ได้จนหมดอายุ (สูงสุด 1 ชั่วโมง) | เก็บรายการ token ที่ถูกยกเลิกไว้ฝั่ง API หรือใช้ access token อายุสั้น + refresh token |
-| | เมนูบัญชียังไม่แสดงชื่อผู้ใช้ (ขึ้น "โปรไฟล์ของคุณ" และไอคอนแทนรูป) เพราะ web ยังไม่ได้เรียก `GET /auth/me` และเมนูอื่นนอกจาก "ออกจากระบบ" ยังกดแล้วไม่ทำอะไร | |
+| | header และเมนูบัญชีแสดงเฉพาะสิ่งที่มีหน้าหรือทำงานได้จริง (หน้าหลัก, การ์ด "โปรไฟล์ของคุณ" ไป `/profile`, ออกจากระบบ) ยังไม่แสดงชื่อและรูปจริงเพราะยังไม่ได้เรียก `GET /auth/me` | |
 | | ไม่เก็บข้อมูล user ไว้ฝั่ง web (ใช้แค่ token) เพราะยังไม่มี `GET /auth/me` | เก็บ `user` จาก response ใน cookie อีกตัว |
 | | กฎรหัสผ่านตอน login เช็กแค่ "ต้องกรอก" และไม่เกิน 128 ตัว ตาม API ไม่เช็กกฎของตอนสมัคร | |
 | | `INVALID_CREDENTIALS` แสดงเป็น Alert ข้อความเดียว ไม่ชี้ว่าอีเมลหรือรหัสผ่านผิด ตาม API ที่ไม่บอกว่าอีเมลไหนมีในระบบ | |
@@ -91,8 +91,8 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 
 ## ยังไม่ได้ทำ
 
+- แสดงชื่อและรูปผู้ใช้ในเมนูบัญชีและหน้า `/profile` (เรียก `GET /auth/me`) ตอนนี้หน้า `/profile` ใช้ข้อมูลตัวอย่าง
 - จัดการ token ที่ใช้ไม่ได้แล้ว (API ตอบ 401 เช่น user ถูกลบ) ให้ลบ cookie แล้วไป `/login` ตอนนี้ Proxy ยังปล่อยผ่านเพราะ cookie ยังอยู่
-- แสดงชื่อและรูปผู้ใช้ในเมนูบัญชี (เรียก `GET /auth/me`)
 - หน้า home ยังเป็นแค่ "HomePage" ไม่ได้แสดงว่าใคร login อยู่
 - register-form ยังไม่แสดง `fieldErrors` เช่น "อีเมลนี้ถูกใช้แล้ว"
 - ส่ง token ไปกับ request ที่ต้อง login (`Authorization: Bearer`) ฝั่ง API ยังไม่มี endpoint ที่ใช้ token
