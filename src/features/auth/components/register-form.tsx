@@ -1,8 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { CircleAlert } from "lucide-react";
+import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -13,7 +15,10 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { registerAction } from "../actions/register.action";
+import {
+  registerAction,
+  type RegisterActionResult,
+} from "../actions/register.action";
 import {
   registerSchema,
   type RegisterFormValues,
@@ -24,6 +29,8 @@ import { PasswordInput } from "./password-input";
 export function RegisterForm() {
   // isPending stays true until the action (and any navigation it starts) ends.
   const [isPending, startTransition] = useTransition();
+  // Error for the whole form (e.g. API unreachable), not tied to one field.
+  const [formError, setFormError] = useState<string>();
 
   const form = useForm<RegisterFormValues, unknown, RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -33,9 +40,21 @@ export function RegisterForm() {
   });
 
   function onSubmit(values: RegisterInput) {
+    setFormError(undefined);
     startTransition(async () => {
-      const result = await registerAction(values);
-      // TODO: show fieldErrors / formError and handle success.
+      let result: RegisterActionResult;
+      try {
+        result = await registerAction(values);
+      } catch (error) {
+        // The Next server could not run the action: it is down or
+        // unreachable, or the action threw an unexpected error.
+        console.error("register: server action failed", error);
+        setFormError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง");
+        return;
+      }
+
+      if (!result.ok) setFormError(result.formError);
+      // TODO: show fieldErrors and handle success.
       console.log("register", result);
     });
   }
@@ -114,6 +133,14 @@ export function RegisterForm() {
               </Field>
             )}
           />
+
+          {formError && (
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertTitle>สมัครไม่สำเร็จ</AlertTitle>
+              <AlertDescription>{formError}</AlertDescription>
+            </Alert>
+          )}
 
           <Button
             type="submit"
