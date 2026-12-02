@@ -14,7 +14,7 @@ export function RegisterCard() {
     <Card className="w-full max-w-[432px] shadow-lg">
       <CardHeader className="border-b text-center">
         <CardTitle className="text-2xl font-bold">สร้างบัญชีใหม่</CardTitle>
-        <CardDescription>รวดเร็วและง่ายจัดๆ</CardDescription>
+        <CardDescription>รวดเร็วและง่ายดาย</CardDescription>
       </CardHeader>
 
       <CardContent>
