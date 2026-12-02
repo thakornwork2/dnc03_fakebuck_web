@@ -31,6 +31,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -64,6 +66,8 @@
   --accent: oklch(0.961 0 0); /* #F2F2F2 hover */
   --accent-foreground: oklch(0.135 0.002 286.1);
   --destructive: oklch(0.590 0.224 20.6); /* #E41E3F */
+  --success: oklch(0.687 0.204 140.7); /* #42B72A sign-up green */
+  --success-foreground: oklch(1 0 0);
   --border: oklch(0.857 0.006 264.5); /* #CED0D4 */
   --input: oklch(0.857 0.006 264.5);
   --ring: oklch(0.564 0.240 261.2); /* #0866FF */
@@ -99,6 +103,8 @@
   --accent: oklch(0.352 0.002 247.9); /* #3A3B3C hover */
   --accent-foreground: oklch(0.925 0.007 268.5);
   --destructive: oklch(0.618 0.229 19.6); /* #F02849 */
+  --success: oklch(0.687 0.204 140.7); /* #42B72A */
+  --success-foreground: oklch(1 0 0);
   --border: oklch(0.370 0.004 247.9); /* #3E4042 */
   --input: oklch(0.370 0.004 247.9);
   --ring: oklch(0.638 0.196 257.1); /* #2D88FF */
