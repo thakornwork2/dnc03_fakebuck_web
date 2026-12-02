@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project conventions
+
+Before writing or changing code in `web/`, read [`docs/conventions.md`](docs/conventions.md) and follow it: folder structure, naming, the BFF flow (Server Action → API layer → `lib/api.ts`), forms, UI and git rules. Update that file when a convention changes.
