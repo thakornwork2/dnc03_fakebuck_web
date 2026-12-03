@@ -1,5 +1,7 @@
 /** What a profile page shows. */
 export interface Profile {
+  /** As returned by the API; compare with the signed-in user's id. */
+  id: string;
   name: string;
   bio: string | null;
   profileImageUrl: string | null;

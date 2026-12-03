@@ -3,13 +3,21 @@ import { ProfileHeader } from "./profile-header";
 import { ProfileIntro } from "./profile-intro";
 
 /** A user's profile page: header on top, intro card below. */
-export function ProfileView({ profile }: { profile: Profile }) {
+export function ProfileView({
+  profile,
+  isOwner,
+}: {
+  profile: Profile;
+  /** The signed-in user is looking at their own profile. */
+  isOwner: boolean;
+}) {
   return (
     <>
       <ProfileHeader
         name={profile.name}
         profileImageUrl={profile.profileImageUrl}
         coverImageUrl={profile.coverImageUrl}
+        isOwner={isOwner}
       />
 
       <div className="mx-auto max-w-[1100px] px-4 py-4 md:px-8">

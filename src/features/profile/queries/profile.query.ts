@@ -12,6 +12,7 @@ const FALLBACK_NAME = "ผู้ใช้ Fakebuck";
 
 function toProfile(user: UserProfile): Profile {
   return {
+    id: user.id,
     name: user.displayName ?? FALLBACK_NAME,
     bio: user.bio,
     profileImageUrl: user.profileImageUrl,
