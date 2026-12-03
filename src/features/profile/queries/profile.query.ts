@@ -5,15 +5,13 @@ import { cache } from "react";
 import { ApiError } from "@/lib/api";
 import { redirectIfUnauthenticated } from "@/lib/redirect-if-unauthenticated";
 import { getUserProfile, type UserProfile } from "../api/profile.api";
+import { profileName } from "../format";
 import type { Profile } from "../types";
-
-/** Shown when a user has no display name (other users never see the email). */
-const FALLBACK_NAME = "ผู้ใช้ Fakebuck";
 
 function toProfile(user: UserProfile): Profile {
   return {
     id: user.id,
-    name: user.displayName ?? FALLBACK_NAME,
+    name: profileName(user),
     bio: user.bio,
     profileImageUrl: user.profileImageUrl,
     coverImageUrl: user.coverImageUrl,
