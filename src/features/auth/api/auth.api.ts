@@ -43,3 +43,12 @@ export async function loginUser(input: LoginInput): Promise<LoginResult> {
   const res = await api.post<ApiSuccess<LoginResult>>("/auth/login", input);
   return res.data.data;
 }
+
+/**
+ * GET /auth/me: the signed-in user (token from the cookie, see lib/api.ts).
+ * @throws ApiError, e.g. UNAUTHORIZED (401) for a missing, invalid or expired token.
+ */
+export async function getMe(): Promise<PublicUser> {
+  const res = await api.get<ApiSuccess<PublicUser>>("/auth/me");
+  return res.data.data;
+}

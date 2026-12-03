@@ -1,6 +1,7 @@
 import "server-only";
 
 import axios, { isAxiosError } from "axios";
+import { getAccessToken } from "./session";
 
 /** Successful response body from the API: `{ data: T }`. */
 export interface ApiSuccess<T> {
@@ -107,6 +108,25 @@ export const api = axios.create({
   baseURL,
   timeout: 10_000,
   headers: { "Content-Type": "application/json" },
+});
+
+/**
+ * Sends the signed-in user's token with every request:
+ * `Authorization: Bearer <access_token cookie>`. Without the cookie (signed
+ * out, or login/register) the request goes without it, and protected
+ * endpoints answer 401. A request that already sets Authorization keeps it.
+ *
+ * Reads cookies(), so API calls must run during a request (Server Component,
+ * Server Action, Route Handler), not inside "use cache".
+ */
+api.interceptors.request.use(async (config) => {
+  if (!config.headers.has("Authorization")) {
+    const token = await getAccessToken();
+    if (token) {
+      config.headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+  return config;
 });
 
 api.interceptors.response.use(

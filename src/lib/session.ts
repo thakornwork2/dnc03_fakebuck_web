@@ -21,6 +21,12 @@ export async function setAccessToken(token: string, expiresIn: number) {
   });
 }
 
+/** The access token from the cookie, or undefined when signed out. */
+export async function getAccessToken(): Promise<string | undefined> {
+  const cookieStore = await cookies();
+  return cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+}
+
 /**
  * Removes the access token cookie (sign out on this browser).
  * Only works in a Server Action or Route Handler.
