@@ -1,6 +1,6 @@
 "use client";
 
-import { House, type LucideIcon } from "lucide-react";
+import { House, type LucideIcon, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -15,6 +15,7 @@ interface NavItem {
 // Add an item here once its page exists.
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "หน้าหลัก", icon: House },
+  { href: "/friends", label: "เพื่อน", icon: Users },
 ];
 
 /** Main navigation in the middle of the header. Hidden on small screens. */

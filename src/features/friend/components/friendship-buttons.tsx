@@ -115,7 +115,7 @@ export function FriendshipButtons({
     <div className={cn("flex gap-2", className)}>
       {status === "NONE" && (
         <Button
-          className="flex-1"
+          className="grow"
           disabled={isPending}
           onClick={() => run("send")}
         >
@@ -127,7 +127,7 @@ export function FriendshipButtons({
       {status === "OUTGOING_REQUEST" && (
         <Button
           variant="secondary"
-          className="flex-1"
+          className="grow"
           disabled={isPending}
           onClick={() => run("cancel")}
         >
@@ -139,7 +139,7 @@ export function FriendshipButtons({
       {status === "INCOMING_REQUEST" && (
         <>
           <Button
-            className="flex-1"
+            className="grow"
             disabled={isPending}
             onClick={() => run("accept")}
           >
@@ -150,7 +150,7 @@ export function FriendshipButtons({
           </Button>
           <Button
             variant="secondary"
-            className="flex-1"
+            className="grow"
             disabled={isPending}
             onClick={() => run("reject")}
           >
@@ -170,7 +170,7 @@ export function FriendshipButtons({
             <DropdownMenuTrigger asChild>
               <Button
                 variant="secondary"
-                className="flex-1"
+                className="grow"
                 disabled={isPending}
               >
                 {icon("unfriend", UserCheck)}

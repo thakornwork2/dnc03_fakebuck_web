@@ -125,6 +125,18 @@ src/
 - จับเฉพาะ `ApiError` error อื่นให้ throw ต่อ
 - ข้อความที่แสดงผู้ใช้เป็นภาษาไทย error ที่ไม่คาดคิดให้ `console.error` ไว้ฝั่ง server และห้ามส่งข้อความดิบจาก API ไปให้ผู้ใช้
 
+### Action ของปุ่ม (ไม่มีฟอร์ม)
+
+ตัวอย่าง: ปุ่มเพื่อน (`features/friend/`) และปุ่มอัปโหลดรูป
+
+- คืน `{ ok: true } | { ok: false; formError: string }` ไม่มี `fieldErrors` เพราะไม่มีช่องให้กรอก และไม่ `redirect()` ปุ่มแสดง `formError` ด้วย `toast.error`
+- action ที่มีขั้นตอนเหมือนกันหลายตัว ให้รวมส่วนกลางไว้ในไฟล์ที่ไม่ใช่ `"use server"` (`import "server-only"`) เช่น `runFriendAction()` แต่ละไฟล์ action เหลือแค่เรียกฟังก์ชันนั้น
+- 401: action เรียก `clearAccessToken()` เอง (Server Action ลบ cookie ได้) แล้วฝั่ง client `router.refresh()` → proxy พาไป `/login`
+- **refresh หลังทุกคำตอบของ action แม้จะล้มเหลว** เมื่อ 404/409 แปลว่าข้อมูลบนหน้าล้าสมัย (อีกฝ่ายทำอะไรไปก่อน) หน้าจะได้แสดงสถานะจริง เรียก `router.refresh()` ใน transition เดียวกับ action เพื่อให้ spinner อยู่จนหน้าใหม่แสดง ส่วน `catch` (Next ล่ม) แสดง toast ไม่ต้อง refresh
+- ปุ่มหลายปุ่มที่ใช้ `useTransition` ตัวเดียว: disable ทุกปุ่มระหว่างรอ และเก็บว่ากดปุ่มไหน ปุ่มนั้นจึงแสดง spinner
+- **เปิด `AlertDialog` จากเมนู `DropdownMenu`:** เก็บสถานะเปิดของ dialog ไว้นอก `DropdownMenuContent` (ถ้าวาง dialog ในเมนูจะปิดตามเมนู) และใช้ `<DropdownMenu modal={false}>` (เมนูแบบ modal ที่เปิด dialog ทำให้หน้าค้างกดไม่ได้หลังปิด)
+- ปุ่มที่เรียงในแนวตั้งได้ (เช่นในการ์ด) ใช้ `grow` ไม่ใช้ `flex-1` เพราะ `flex-basis: 0` ทำให้ความสูงของปุ่มถูกบีบเมื่อเรียงเป็นคอลัมน์
+
 ## ฟอร์ม
 
 - ใช้ `useForm<FormValues, unknown, Input>` คู่กับ `zodResolver(schema)` และ `mode: "onTouched"`
