@@ -14,6 +14,7 @@ export function ProfileView({
   return (
     <>
       <ProfileHeader
+        id={profile.id}
         name={profile.name}
         profileImageUrl={profile.profileImageUrl}
         coverImageUrl={profile.coverImageUrl}

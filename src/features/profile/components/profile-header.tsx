@@ -1,19 +1,27 @@
 import { UserRound } from "lucide-react";
+import { Suspense } from "react";
 import { AvatarPhoto } from "@/components/avatar-photo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import {
+  FriendshipActions,
+  FriendshipActionsSkeleton,
+} from "@/features/friend/components/friendship-actions";
 import { ProfileImageUploadButton } from "./profile-image-upload-button";
 
 interface ProfileHeaderProps {
+  /** The profile's id as returned by the API. */
+  id: string;
   name: string;
   profileImageUrl: string | null;
   coverImageUrl: string | null;
-  /** Shows the buttons to change the pictures. */
+  /** Shows the buttons to change the pictures; hides the friend buttons. */
   isOwner: boolean;
 }
 
 /** Cover photo, profile picture and name at the top of a profile page. */
 export function ProfileHeader({
+  id,
   name,
   profileImageUrl,
   coverImageUrl,
@@ -78,6 +86,16 @@ export function ProfileHeader({
           <h1 className="min-w-0 text-center text-[32px] leading-tight font-bold break-words md:pb-4 md:text-left">
             {name}
           </h1>
+
+          {/* Loads on its own: the status needs isOwner first, so waiting for
+              it with the profile would delay the whole page. */}
+          {!isOwner && (
+            <div className="md:ml-auto md:pb-4">
+              <Suspense fallback={<FriendshipActionsSkeleton />}>
+                <FriendshipActions userId={id} name={name} />
+              </Suspense>
+            </div>
+          )}
         </div>
 
         <Separator className="mx-4 w-auto md:mx-8" />
