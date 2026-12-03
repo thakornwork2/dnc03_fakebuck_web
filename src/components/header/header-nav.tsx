@@ -3,6 +3,7 @@
 import { House, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -18,14 +19,29 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 /** Main navigation in the middle of the header. Hidden on small screens. */
 export function HeaderNav() {
-  const pathname = usePathname();
+  // usePathname suspends on routes with an unknown dynamic param (e.g.
+  // /profile/[userId]) under cacheComponents, which fails the build without a
+  // boundary. The fallback is the same menu with no active item.
+  return (
+    <Suspense fallback={<NavLinks pathname={null} />}>
+      <ActiveNavLinks />
+    </Suspense>
+  );
+}
 
+function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
+/** The menu; `pathname` null means no item is marked active. */
+function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="เมนูหลัก" className="hidden h-full md:block">
       <ul className="flex h-full">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+            pathname !== null &&
+            (href === "/" ? pathname === "/" : pathname.startsWith(href));
           return (
             <li key={href} className="h-full">
               <Link

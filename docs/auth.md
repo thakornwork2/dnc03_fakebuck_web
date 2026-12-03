@@ -81,8 +81,14 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 | | Proxy redirect เฉพาะ `GET`/`HEAD` ไม่ redirect POST เพราะ Server Action เป็น POST ไปที่ route ของหน้านั้น action และ API ต้องเช็ก user เอง | |
 | ⚠️ | **ไม่มี refresh token** cookie หมดอายุใน 1 ชั่วโมง แล้วต้อง login ใหม่ | refresh token ฝั่ง API |
 | ⚠️ | **logout ลบแค่ cookie** token เดิมยังใช้กับ API ได้จนหมดอายุ (สูงสุด 1 ชั่วโมง) | เก็บรายการ token ที่ถูกยกเลิกไว้ฝั่ง API หรือใช้ access token อายุสั้น + refresh token |
-| | header และเมนูบัญชีแสดงเฉพาะสิ่งที่มีหน้าหรือทำงานได้จริง (หน้าหลัก, การ์ด "โปรไฟล์ของคุณ" ไป `/profile`, ออกจากระบบ) ยังไม่แสดงชื่อและรูปจริงเพราะยังไม่ได้เรียก `GET /auth/me` | |
-| | ไม่เก็บข้อมูล user ไว้ฝั่ง web (ใช้แค่ token) เพราะยังไม่มี `GET /auth/me` | เก็บ `user` จาก response ใน cookie อีกตัว |
+| | header และเมนูบัญชีแสดงเฉพาะสิ่งที่มีหน้าหรือทำงานได้จริง (หน้าหลัก, การ์ดชื่อผู้ใช้ไป `/profile/<id>`, ออกจากระบบ) | |
+| | **เมนูบัญชีแสดงผู้ใช้จริง** จาก `getCurrentUser()` (`features/auth/queries/current-user.query.ts`: `React.cache` + `GET /auth/me`, 401 → `/api/session/expired`) อยู่ใน `<Suspense>` (fallback วงกลมเทา) ส่งให้ client แค่ `id`, ชื่อ, รูป ชื่อใช้ `displayName` ถ้าไม่มีใช้อีเมลของตัวเอง | ชื่อ fallback แบบข้อความคงที่ |
+| | **หน้า `/profile/[userId]` ใช้ข้อมูลจริง** จาก `GET /users/:id` ผ่าน `getProfile()` (`features/profile/queries/profile.query.ts`) อยู่ใน `<Suspense>` (fallback `ProfileSkeleton`) 404 (ไม่มี user หรือ id ไม่ใช่ UUID) → `notFound()`, 401 → `/api/session/expired` ไม่มี `displayName` แสดง "ผู้ใช้ Fakebuck" (คนอื่นไม่เห็นอีเมล) เพราะ stream หน้า not found จึงได้ HTTP 200 (Next ใส่ `noindex` ให้) | `title` ตามชื่อผู้ใช้ด้วย `generateMetadata` |
+| | `HeaderNav` ครอบ `usePathname()` ด้วย `<Suspense>` เพราะ route ที่มี dynamic param (`/profile/[userId]`) ทำให้ `usePathname` suspend ตอน prerender ถ้าไม่ครอบ build จะ fail | `generateStaticParams` (ใช้ไม่ได้ เพราะ user มีไม่จำกัด) |
+| | **หน้าโปรไฟล์อยู่ที่ `/profile/[userId]`** ส่วน `/profile` เป็น Route Handler (`app/(main)/profile/route.ts`) ที่เรียก `GET /auth/me` แล้ว redirect ไป `/profile/<id ของเรา>` ลิงก์ "โปรไฟล์ของคุณ" จึงไม่ต้องรู้ id | ให้เมนูเรียก `/auth/me` เองแล้วลิงก์ไป `/profile/<id>` ตรงๆ |
+| | ถ้า `/auth/me` ตอบ 401 ระหว่าง `/profile` → ลบ cookie แล้วไป `/login` (ทำใน Route Handler ได้เพราะลบ cookie ได้) ลบเฉพาะ token ที่ API ปฏิเสธแล้ว จึงไม่มีปัญหาแบบ route `/session-expired` ที่ใครก็ลิงก์มาเพื่อ logout คนอื่นได้ | route `/session-expired` กลาง |
+| ⚠️ | **`GET /api/session/expired`** (Route Handler `app/api/session/expired/route.ts`) ลบ cookie แล้วไป `/login` ใช้เมื่อ API ตอบ 401 ในหน้าที่เป็น Server Component (ลบ cookie เองไม่ได้) ให้เรียก `redirect("/api/session/expired")` เป็น GET ธรรมดา ใครก็ลิงก์มาเพื่อ logout ผู้ใช้จาก browser นี้ได้ (logout CSRF) ผลกระทบต่ำเพราะแค่ลบ cookie | POST + Server Action, หรือเช็กกับ API ก่อนว่า token ใช้ไม่ได้จริง |
+| | ไม่เก็บข้อมูล user ไว้ฝั่ง web (ใช้แค่ token) ดึงจาก `GET /auth/me` เมื่อต้องใช้ | เก็บ `user` จาก response ใน cookie อีกตัว |
 | | กฎรหัสผ่านตอน login เช็กแค่ "ต้องกรอก" และไม่เกิน 128 ตัว ตาม API ไม่เช็กกฎของตอนสมัคร | |
 | | `INVALID_CREDENTIALS` แสดงเป็น Alert ข้อความเดียว ไม่ชี้ว่าอีเมลหรือรหัสผ่านผิด ตาม API ที่ไม่บอกว่าอีเมลไหนมีในระบบ | |
 | | ฟอร์ม login แสดง `fieldErrors` จาก action ใต้ช่องด้วย `form.setError` (register-form ยังไม่ได้ทำ) | |
@@ -91,8 +97,6 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 
 ## ยังไม่ได้ทำ
 
-- แสดงชื่อและรูปผู้ใช้ในเมนูบัญชีและหน้า `/profile` (เรียก `GET /auth/me`) ตอนนี้หน้า `/profile` ใช้ข้อมูลตัวอย่าง
-- จัดการ token ที่ใช้ไม่ได้แล้ว (API ตอบ 401 เช่น user ถูกลบ) ให้ลบ cookie แล้วไป `/login` ตอนนี้ Proxy ยังปล่อยผ่านเพราะ cookie ยังอยู่
+- จัดการ token ที่ใช้ไม่ได้แล้ว (API ตอบ 401) ในหน้าอื่นนอกจาก `/profile` ตอนนี้ Proxy ยังปล่อยผ่านเพราะ cookie ยังอยู่
 - หน้า home ยังเป็นแค่ "HomePage" ไม่ได้แสดงว่าใคร login อยู่
 - register-form ยังไม่แสดง `fieldErrors` เช่น "อีเมลนี้ถูกใช้แล้ว"
-- ส่ง token ไปกับ request ที่ต้อง login (`Authorization: Bearer`) ฝั่ง API ยังไม่มี endpoint ที่ใช้ token

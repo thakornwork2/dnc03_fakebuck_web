@@ -4,7 +4,7 @@ import { LogOut, type LucideIcon, UserRound } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,10 +30,26 @@ function MenuIcon({ icon: Icon }: { icon: LucideIcon }) {
   );
 }
 
-/** Placeholder avatar until the user's data is loaded from the API. */
-function UserAvatar({ className }: { className: string }) {
+/** What the account menu shows about the signed-in user. */
+export interface AccountMenuUser {
+  id: string;
+  name: string;
+  profileImageUrl: string | null;
+}
+
+/** The user's picture, or a person icon when there is none. */
+function UserAvatar({
+  user,
+  className,
+}: {
+  user: AccountMenuUser;
+  className: string;
+}) {
   return (
     <Avatar className={className}>
+      {user.profileImageUrl && (
+        <AvatarImage src={user.profileImageUrl} alt={user.name} />
+      )}
       <AvatarFallback>
         <UserRound />
       </AvatarFallback>
@@ -42,7 +58,7 @@ function UserAvatar({ className }: { className: string }) {
 }
 
 /** Avatar button in the header that opens the account menu. */
-export function AccountMenu() {
+export function AccountMenu({ user }: { user: AccountMenuUser }) {
   // Stays true until the redirect to /login has finished.
   const [isPending, startTransition] = useTransition();
 
@@ -70,7 +86,7 @@ export function AccountMenu() {
           aria-label="บัญชีของคุณ"
           className="size-10 rounded-full p-0"
         >
-          <UserAvatar className="size-10" />
+          <UserAvatar user={user} className="size-10" />
         </Button>
       </DropdownMenuTrigger>
 
@@ -79,14 +95,13 @@ export function AccountMenu() {
         sideOffset={8}
         className="w-[360px] max-w-[calc(100vw-2rem)] rounded-xl p-2 shadow-lg"
       >
-        {/* Profile card at the top, as on Facebook. Shows the user's name
-            once the menu is connected to GET /auth/me. */}
+        {/* Profile card at the top, as on Facebook. */}
         <div className="mb-2 rounded-lg p-1 shadow-[0_2px_12px_rgb(0_0_0/0.12)]">
           <DropdownMenuItem asChild className={ITEM_CLASS}>
-            <Link href="/profile">
-              <UserAvatar className="size-9" />
+            <Link href={`/profile/${user.id}`}>
+              <UserAvatar user={user} className="size-9" />
               <span className="min-w-0 truncate text-[17px] font-semibold">
-                โปรไฟล์ของคุณ
+                {user.name}
               </span>
             </Link>
           </DropdownMenuItem>
@@ -95,7 +110,7 @@ export function AccountMenu() {
             asChild
             className="justify-center rounded-lg p-2 font-semibold text-primary focus:text-primary"
           >
-            <Link href="/profile">ดูโปรไฟล์ทั้งหมด</Link>
+            <Link href={`/profile/${user.id}`}>ดูโปรไฟล์ทั้งหมด</Link>
           </DropdownMenuItem>
         </div>
 
