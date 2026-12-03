@@ -2,7 +2,7 @@
 
 แนวทางการเขียนโค้ดใน `web/` กฎในเอกสารนี้สรุปจากสิ่งที่โค้ดทำอยู่จริง ให้ใช้กับโค้ดใหม่ และอัปเดตไฟล์นี้เมื่อกฎเปลี่ยน
 
-> **อัปเดตล่าสุด:** 2026-12-02
+> **อัปเดตล่าสุด:** 2026-12-03
 
 ## Stack
 
@@ -30,6 +30,7 @@ src/
     <feature>/
       actions/<name>.action.ts    # Server Action ("use server")
       api/<feature>.api.ts        # หนึ่งฟังก์ชันต่อหนึ่ง endpoint (server เท่านั้น)
+      queries/<name>.query.ts     # ดึงข้อมูลให้ Server Component (ครอบ React cache(), จัดการ 401) เช่น getCurrentUser
       components/<name>.tsx       # component ของ feature นี้
       types.ts                    # type ของ feature (เมื่อไม่ได้มาจาก schema หรือ API)
       schemas/<name>.schema.ts    # zod schema และ type ของมัน
@@ -37,6 +38,7 @@ src/
     api.ts                    # axios client + ApiError (server เท่านั้น)
     session.ts                # cookie access_token (server เท่านั้น)
     session-cookie.ts         # ชื่อ cookie (ใช้ได้ทั้ง session.ts และ proxy.ts)
+    redirect-if-unauthenticated.ts  # API ตอบ 401 → redirect ไป /api/session/expired (server เท่านั้น)
   proxy.ts                    # ป้องกันหน้า (เช็กว่ามี cookie)
     utils.ts                  # cn()
 ```
@@ -50,7 +52,7 @@ src/
 | สิ่งที่ตั้งชื่อ | กฎ | ตัวอย่าง |
 |---|---|---|
 | ไฟล์ | kebab-case | `register-form.tsx`, `password-input.tsx` |
-| Suffix | `.action.ts`, `.api.ts`, `.schema.ts` | `register.action.ts` |
+| Suffix | `.action.ts`, `.api.ts`, `.query.ts`, `.schema.ts` | `register.action.ts` |
 | Component | PascalCase และใช้ **named export** | `export function RegisterForm()` |
 | Page / layout | `export default` (Next บังคับ) | `export default function RegisterPage()` |
 | Server Action | `<verb>Action` | `registerAction` |
@@ -79,9 +81,17 @@ src/
 
 | Layer | ไฟล์ | หน้าที่ |
 |---|---|---|
-| Transport | `lib/api.ts` | axios instance (`baseURL = API_URL`, timeout 10 วินาที) แปลงทุก error เป็น `ApiError` |
+| Transport | `lib/api.ts` | axios instance (`baseURL = API_URL`, timeout 10 วินาที) แนบ token จาก cookie ให้ทุก request (request interceptor) และแปลงทุก error เป็น `ApiError` |
 | API layer | `features/<f>/api/<f>.api.ts` | หนึ่งฟังก์ชันต่อหนึ่ง endpoint มี type ของ request และ response คืนค่า `res.data.data` ไม่จับ error |
 | Server Action | `features/<f>/actions/<name>.action.ts` | ตรวจ input เรียก API layer แล้วแปลง `ApiError` เป็นผลลัพธ์ที่ฟอร์มนำไปแสดงได้ |
+
+**การแนบ token:** request interceptor ใน `lib/api.ts` อ่าน cookie `access_token` ด้วย `getAccessToken()` (`lib/session.ts`) แล้วใส่ `Authorization: Bearer <token>` ให้เอง ฟังก์ชันใน API layer **ไม่ต้องรับ token เป็น parameter**
+- ไม่มี cookie (ยังไม่ login หรือตอน login/register) → ส่งไปโดยไม่มี header ถ้า endpoint ต้อง login API จะตอบ 401
+- request ที่ตั้ง `Authorization` มาเองแล้ว interceptor จะไม่ทับ
+- interceptor เรียก `cookies()` จึงต้องเรียก API ระหว่าง request (Server Component, Server Action, Route Handler) ห้ามเรียกใน `"use cache"`
+
+**ส่งไฟล์ (multipart):** สร้าง `FormData` ใน API layer แล้วส่งพร้อม `headers: { "Content-Type": "multipart/form-data" }` เฉพาะ request นั้น เพราะ default ของ instance เป็น JSON ทำให้ axios แปลง `FormData` เป็น JSON (API จะไม่เห็นไฟล์) ค่า multipart ทำให้ axios ใส่ boundary ให้เอง request ที่ส่งต่อไปบริการอื่น (เช่น Cloudinary) ตั้ง `timeout` ยาวขึ้นเฉพาะ request นั้น ตัวอย่าง: `uploadImage` ใน `features/profile/api/profile.api.ts`
+- Server Action รับ body ได้ไม่เกิน `experimental.serverActions.bodySizeLimit` ใน `next.config.ts` (ตอนนี้ `6mb` เผื่อ overhead ของ multipart จากขีดจำกัดของ API 5 MB) ถ้า API ขยายขีดจำกัด ต้องขยายค่านี้ด้วย
 
 **ไม่มี service layer** จะเพิ่มก็ต่อเมื่อ action ต้องมี logic มากกว่า "เรียก endpoint เดียว"
 
@@ -182,6 +192,7 @@ function onSubmit(values: Input) {
 
 - **ใช้ component ของ shadcn ก่อนเสมอ** เพิ่มด้วย `pnpm dlx shadcn@latest add <name>` ห้ามแก้ไฟล์ใน `components/ui/` ถ้าจะปรับหน้าตาให้ใส่ `className` ตรงที่เรียกใช้
 - ทำตามกฎของ shadcn skill ใน `.claude/skills/shadcn/` เช่น ข้อความแจ้งเตือนใช้ `Alert`, loading ใช้ `Spinner`, ฟอร์มใช้ `Field`
+- **Toast:** ใช้ `toast()` จาก `sonner` เฉพาะผลของการกระทำที่ไม่ได้อยู่ในฟอร์มและไม่มีที่วาง `Alert` (เช่น ปุ่มอัปโหลดรูปที่วางทับรูป) ข้อผิดพลาดของฟอร์มยังใช้ `Alert` และ field error `<Toaster theme="light" />` วางไว้ใน `app/layout.tsx` ที่เดียว ตั้ง `light` เพราะแอปยังไม่มี dark mode (ไม่มีอะไรใส่ `.dark`) ถ้าเพิ่ม dark mode ให้ใส่ ThemeProvider ของ `next-themes` แล้วเอา `theme` ออก
 - **สีต้องมาจาก theme token** ใน `app/globals.css` (ธีม Facebook ค่าเป็น OKLCH และมี hex เขียนไว้ใน comment) เช่น `bg-primary`, `text-muted-foreground`, `bg-success` ห้ามใส่ hex ใน component ถ้าต้องการสีใหม่ให้เพิ่ม token ใน `:root` และ `.dark`
 - รวม class ด้วย `cn()` จาก `@/lib/utils`
 - ฟอนต์: IBM Plex Sans ผ่าน `next/font` เป็น `--font-sans`
