@@ -192,6 +192,7 @@ function onSubmit(values: Input) {
 
 - **ใช้ component ของ shadcn ก่อนเสมอ** เพิ่มด้วย `pnpm dlx shadcn@latest add <name>` ห้ามแก้ไฟล์ใน `components/ui/` ถ้าจะปรับหน้าตาให้ใส่ `className` ตรงที่เรียกใช้
 - ทำตามกฎของ shadcn skill ใน `.claude/skills/shadcn/` เช่น ข้อความแจ้งเตือนใช้ `Alert`, loading ใช้ `Spinner`, ฟอร์มใช้ `Field`
+- **รูปผู้ใช้ใน Avatar:** ใช้ `AvatarPhoto` (`components/avatar-photo.tsx`, `next/image`) แทน `AvatarImage` ใส่ `sizes` ตามขนาดที่แสดง และแสดง `AvatarFallback` เฉพาะเมื่อไม่มี URL รูปจาก host ภายนอกต้องเพิ่มใน `images.remotePatterns` ของ `next.config.ts`
 - **Toast:** ใช้ `toast()` จาก `sonner` เฉพาะผลของการกระทำที่ไม่ได้อยู่ในฟอร์มและไม่มีที่วาง `Alert` (เช่น ปุ่มอัปโหลดรูปที่วางทับรูป) ข้อผิดพลาดของฟอร์มยังใช้ `Alert` และ field error `<Toaster theme="light" />` วางไว้ใน `app/layout.tsx` ที่เดียว ตั้ง `light` เพราะแอปยังไม่มี dark mode (ไม่มีอะไรใส่ `.dark`) ถ้าเพิ่ม dark mode ให้ใส่ ThemeProvider ของ `next-themes` แล้วเอา `theme` ออก
 - **สีต้องมาจาก theme token** ใน `app/globals.css` (ธีม Facebook ค่าเป็น OKLCH และมี hex เขียนไว้ใน comment) เช่น `bg-primary`, `text-muted-foreground`, `bg-success` ห้ามใส่ hex ใน component ถ้าต้องการสีใหม่ให้เพิ่ม token ใน `:root` และ `.dark`
 - รวม class ด้วย `cn()` จาก `@/lib/utils`

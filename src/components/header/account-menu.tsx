@@ -4,7 +4,8 @@ import { LogOut, type LucideIcon, UserRound } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarPhoto } from "@/components/avatar-photo";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -47,12 +48,14 @@ function UserAvatar({
 }) {
   return (
     <Avatar className={className}>
-      {user.profileImageUrl && (
-        <AvatarImage src={user.profileImageUrl} alt={user.name} />
+      {user.profileImageUrl ? (
+        // 40px is the largest use (header button); the menu card is 36px.
+        <AvatarPhoto src={user.profileImageUrl} alt={user.name} sizes="40px" />
+      ) : (
+        <AvatarFallback>
+          <UserRound />
+        </AvatarFallback>
       )}
-      <AvatarFallback>
-        <UserRound />
-      </AvatarFallback>
     </Avatar>
   );
 }

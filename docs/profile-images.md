@@ -1,6 +1,6 @@
 # Plan: อัปโหลดรูปโปรไฟล์และรูปหน้าปก (ฝั่ง Web)
 
-> **สถานะ:** กำลังทำ ขั้น 7–10 เสร็จแล้ว (ขั้น 9–10 รอผู้ใช้ทดสอบในเบราว์เซอร์) (อัปเดต 2026-12-03)
+> **สถานะ:** กำลังทำ ขั้น 7–11 เสร็จแล้ว (อัปเดต 2026-12-03)
 >
 > ส่วนของ API อยู่ใน repo api ที่ `docs/plans/profile-image-upload.md` และ `docs/users/update-images.md` (endpoint `PUT /users/me/profile-image` และ `PUT /users/me/cover-image`)
 
@@ -110,7 +110,15 @@ z.object({
 - [x] **8. shadcn `sonner` + `<Toaster />`**
 - [x] **9. `isOwner` + ปุ่มกล้องบนรูปโปรไฟล์** ผู้ใช้ทดสอบ end-to-end ในเบราว์เซอร์ avatar ใน header ต้องเปลี่ยนด้วย
 - [x] **10. ปุ่มรูปหน้าปก** ใช้ component เดิมกับ `kind="cover"`
-- [ ] **11. (ทางเลือก)** ตั้ง `images.remotePatterns` ให้ `res.cloudinary.com` แล้วเอา `unoptimized` ออก หรือใช้ Cloudinary transformation ย่อขนาดรูป
+- [x] **11. Avatar ใช้ `next/image`** (อัปเดต 2026-12-03)
+  - `components/avatar-photo.tsx` (`AvatarPhoto`): `next/image` แบบ `fill` + `sizes` วางใน `<Avatar>` ของ shadcn แทน `<AvatarImage>` (ไม่แก้ `components/ui`)
+  - ใช้ที่ avatar ใน header/เมนูบัญชี (`sizes="40px"`) และรูปโปรไฟล์ในหน้าโปรไฟล์ (`sizes="168px"`, `loading="eager"`)
+  - แสดง `<AvatarFallback>` เฉพาะเมื่อไม่มี URL เพราะถ้าไม่มี `<AvatarImage>` Avatar จะไม่รู้ว่ารูปโหลดแล้ว fallback จะแสดงตลอด
+  - เหตุผลที่ไม่ใช้ `<AvatarImage>`: เป็น `<img>` ธรรมดา และ Radix โหลดรูปต้นฉบับขนาดเต็มอีกรอบเพื่อเช็กสถานะ
+  - `next.config.ts`: `images.remotePatterns` อนุญาตเฉพาะ `https://res.cloudinary.com/*/image/upload/**` ไม่มี query string host อื่นได้ 400
+  - ผลที่ตรวจ: รูป 400×400 JPEG 18.8 KB → WebP 9.4 KB ที่ `w=384` และ browser เลือกไฟล์เล็กกว่านั้นตาม `sizes`
+- [ ] **12. (ทางเลือก)** รูปหน้าปกยังเป็น CSS `background-image` (ไม่ผ่าน optimizer) เปลี่ยนเป็น `next/image` แบบ `fill` + `preload` (น่าจะเป็น LCP ของหน้า)
+- [ ] **13. (ทางเลือก)** จำกัด `remotePatterns` ให้เฉพาะ cloud ของเรา (ตอนนี้ `*` รับทุก cloud name) เช่น อ่าน cloud name จาก env
 
 (เลขขั้นต่อจากฝั่ง API ซึ่งเป็นขั้น 1–6)
 
