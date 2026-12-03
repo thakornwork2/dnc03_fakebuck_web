@@ -1,3 +1,5 @@
+import { ProfileFriendsCardSkeleton } from "@/features/friend/components/profile-friends-card";
+
 /** Grey shapes in the layout of ProfileView while the profile loads. */
 export function ProfileSkeleton() {
   return (
@@ -13,7 +15,10 @@ export function ProfileSkeleton() {
       </section>
 
       <div className="mx-auto max-w-[1100px] px-4 py-4 md:px-8">
-        <div className="h-32 w-full animate-pulse rounded-xl bg-card shadow-sm lg:w-[40%]" />
+        <div className="flex w-full flex-col gap-4 lg:w-[40%]">
+          <div className="h-32 w-full animate-pulse rounded-xl bg-card shadow-sm" />
+          <ProfileFriendsCardSkeleton />
+        </div>
       </div>
     </div>
   );
