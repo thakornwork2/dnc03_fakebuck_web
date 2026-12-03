@@ -2,7 +2,7 @@
 
 > **สถานะ:** กำลังทำ ขั้น 7–10 เสร็จแล้ว (ขั้น 9–10 รอผู้ใช้ทดสอบในเบราว์เซอร์) (อัปเดต 2026-12-03)
 >
-> ส่วนของ API อยู่ใน repo api ที่ `docs/plans/profile-image-upload.md` และ `docs/api/users-me-images.md` (endpoint `PUT /users/me/profile-image` และ `PUT /users/me/cover-image`)
+> ส่วนของ API อยู่ใน repo api ที่ `docs/plans/profile-image-upload.md` และ `docs/users/update-images.md` (endpoint `PUT /users/me/profile-image` และ `PUT /users/me/cover-image`)
 
 ## ที่มา
 

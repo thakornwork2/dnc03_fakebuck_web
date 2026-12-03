@@ -75,7 +75,7 @@ AccountMenu (กดรูปโปรไฟล์ใน header → "ออกจ
 
 | | การตัดสินใจ | ทางเลือกอื่น |
 |---|---|---|
-| ⚠️ | **เก็บ access token ใน httpOnly cookie ที่ Next ตั้งเอง** (ไม่เก็บใน localStorage และไม่ให้เบราว์เซอร์เห็น token) | ให้ API ตั้ง cookie เอง (เป็น open decision ใน `api/docs/api/auth-login.md`) หรือใช้ library เช่น Auth.js |
+| ⚠️ | **เก็บ access token ใน httpOnly cookie ที่ Next ตั้งเอง** (ไม่เก็บใน localStorage และไม่ให้เบราว์เซอร์เห็น token) | ให้ API ตั้ง cookie เอง (เป็น open decision ใน `api/docs/auth/login.md`) หรือใช้ library เช่น Auth.js |
 | ⚠️ | **ใช้ `unstable_rethrow` ใน `catch` ของฟอร์ม** เพราะเมื่อ action เรียก `redirect()` Next จะ reject promise ฝั่ง client ด้วย redirect error ถ้าไม่ rethrow ฟอร์มจะจับไว้แล้วตั้ง Alert "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" (หน้าเปลี่ยนแล้ว แต่ Alert ค้างในหน้าเดิมที่ Next ซ่อนไว้) ใช้กับ **register-form ด้วย** ซึ่งมี bug นี้อยู่ก่อนแล้ว | ให้ action คืน `{ ok: true }` แล้วใช้ `router.push()` ฝั่ง client แทน `redirect()` (ไม่ต้องใช้ API ที่ขึ้นต้นด้วย `unstable_`) |
 | ⚠️ | **ป้องกันหน้าด้วย Proxy แบบ optimistic** เช็กแค่ว่ามี cookie `access_token` ไม่ได้ตรวจลายเซ็น (web ไม่มี `JWT_SECRET`) cookie ปลอมผ่าน Proxy ได้แต่เรียก API ไม่ได้ เพราะ `AuthGuard` ตรวจจริง ทุกหน้ายกเว้น `/login` `/register` ต้อง login | เช็กใน layout ด้วย `cookies()` (ต้องใช้ `<Suspense>` เพราะเปิด `cacheComponents`) |
 | | Proxy redirect เฉพาะ `GET`/`HEAD` ไม่ redirect POST เพราะ Server Action เป็น POST ไปที่ route ของหน้านั้น action และ API ต้องเช็ก user เอง | |

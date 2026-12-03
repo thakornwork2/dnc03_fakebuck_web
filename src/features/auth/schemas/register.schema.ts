@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Register form rules. Keep in sync with the API's registerSchema
- * (api/src/auth/dto/register.dto.ts, docs/api/auth-register.md).
+ * (api/src/auth/dto/register.dto.ts, docs/auth/register.md).
  */
 export const registerSchema = z.object({
   // Optional: an empty field is sent as undefined, which the API accepts.

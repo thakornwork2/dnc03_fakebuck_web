@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Login form rules. Keep in sync with the API's loginSchema
- * (api/src/auth/dto/login.dto.ts, docs/api/auth-login.md).
+ * (api/src/auth/dto/login.dto.ts, docs/auth/login.md).
  */
 export const loginSchema = z.object({
   // Same normalization as register: trimmed and lowercased.

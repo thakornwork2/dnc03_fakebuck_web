@@ -7,7 +7,7 @@ export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 export const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /**
- * Upload rules. Mirrors the API (api/docs/api/users-me-images.md); the API is
+ * Upload rules. Mirrors the API (api/docs/users/update-images.md); the API is
  * the source of truth. Checked in the browser before sending, and again in
  * the Server Action.
  */
